@@ -22,7 +22,7 @@ diff <(jq -r 'paths|join(".")' messages/en.json) <(jq -r 'paths|join(".")' messa
   - `projects.ts` `PROJECTS`: `key`, `link`, `linkKind`, `tags`, `slides` (`captionKey` + imported image).
   - `stack.ts` `TOOLS` (`projects` = keys from `PROJECTS`), `LAYERS`, `DEFAULT_TOOL`.
   - `experience.ts` `CAREER_LOG`. `site.ts`: `SITE_URL`, `EMAIL`, `SOCIAL_LINKS`, `SKILLS`.
-  - `email.ts`: `mailer` (Gmail SMTP).
+  - `contact.ts`: contact form validation, shared by form and server action. `email.ts`: `mailer` (Gmail SMTP).
 - Text: `messages/en.json` + `messages/nl.json`, one namespace per section (`header`, `hero`, `about`, `work`, `stack`, `experience`, `contact`, `footer`, `metadata`, `notFound`).
 - `src/components/`: `Hero.tsx`, `About.tsx`, `Footer.tsx`; `header/` (`navItems.ts` `NAV_ITEMS`, `MobileNav`, `LocaleSwitcher`); `work/` (`ProjectList`, `Gallery`); `stack/` (`StackJson`, `ToolPanel`); `experience/`; `contact/` (`ContactForm`); `PortfolioContext.tsx` (`usePortfolio`).
 - `src/i18n/`: `routing.ts`, `request.ts`, `navigation.ts`; `src/proxy.ts`: locale middleware. `next.config.ts`: redirects, HSTS.
@@ -41,7 +41,7 @@ diff <(jq -r 'paths|join(".")' messages/en.json) <(jq -r 'paths|join(".")' messa
 - **Screenshot**: file + import + slide in `projects.ts` + `captions.<captionKey>` in both languages.
 - **Tool**: `TOOLS` entry + `stack.tools.<id>` in both languages.
 - **Job/education entry**: `CAREER_LOG` + `experience.entries.<key>` in both languages.
-- **Section**: component → `page.tsx` → namespace in both messages files → `NAV_ITEMS` + `header` text if it needs a link → section redirect in `next.config.ts`.
+- **Section**: component → `page.tsx` → namespace in both messages files → `NAV_ITEMS` + `header` text if it needs a link (`next.config.ts` derives the section redirects from `NAV_ITEMS`).
 - **SEO**: metadata in `layout.tsx` + `metadata` namespace, `opengraph-image.tsx`, `PersonJsonLd.tsx`, `sitemap.ts`, redirects in `next.config.ts`.
 - **Colours/type**: `tailwind.config.ts` + `src/app/[locale]/globals.css`.
 
