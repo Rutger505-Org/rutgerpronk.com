@@ -13,23 +13,20 @@ import {
 } from "@/components/ui/form";
 import { sendEmail as sendEmailAction } from "@/app/[locale]/actions";
 import SubmitButton from "@/components/contact/SubmitButton";
+import {
+  CONTACT_VALIDATORS,
+  type ContactField,
+  type ContactMessage,
+} from "@/lib/contact";
 import { cn } from "@/lib/utils";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LABEL = "flex flex-col gap-1.5 font-mono text-xs text-text-muted";
 const ERROR = "font-sans text-xs text-danger";
 
-interface ContactFormValues {
-  name: string;
-  email: string;
-  message: string;
-}
-
 export default function ContactForm() {
   const t = useTranslations("contact.form");
 
-  const form = useForm<ContactFormValues>({
+  const form = useForm<ContactMessage>({
     defaultValues: {
       name: "",
       email: "",
@@ -40,13 +37,20 @@ export default function ContactForm() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<"sent" | "failed" | null>(null);
 
-  function onSubmit(data: ContactFormValues) {
+  const rules = (field: ContactField) => ({
+    validate: (value: string) => {
+      const error = CONTACT_VALIDATORS[field](value);
+      return error ? t(`validation.${error}`) : true;
+    },
+  });
+
+  function onSubmit(data: ContactMessage) {
     setResult(null);
     startTransition(async () => {
       try {
-        await sendEmailAction(data);
-        setResult("sent");
-        form.reset();
+        const { ok } = await sendEmailAction(data);
+        setResult(ok ? "sent" : "failed");
+        if (ok) form.reset();
       } catch {
         setResult("failed");
       }
@@ -78,7 +82,7 @@ export default function ContactForm() {
           <FormField
             control={form.control}
             name="name"
-            rules={{ required: t("validation.name") }}
+            rules={rules("name")}
             render={({ field }) => (
               <FormItem className={`${LABEL} flex-[1_1_180px]`}>
                 <FormLabel>{t("name")}</FormLabel>
@@ -98,13 +102,7 @@ export default function ContactForm() {
           <FormField
             control={form.control}
             name="email"
-            rules={{
-              required: t("validation.email"),
-              pattern: {
-                value: EMAIL_PATTERN,
-                message: t("validation.emailInvalid"),
-              },
-            }}
+            rules={rules("email")}
             render={({ field }) => (
               <FormItem className={`${LABEL} flex-[1_1_180px]`}>
                 <FormLabel>{t("email")}</FormLabel>
@@ -125,7 +123,7 @@ export default function ContactForm() {
         <FormField
           control={form.control}
           name="message"
-          rules={{ required: t("validation.message") }}
+          rules={rules("message")}
           render={({ field }) => (
             <FormItem className={LABEL}>
               <FormLabel>{t("message")}</FormLabel>
