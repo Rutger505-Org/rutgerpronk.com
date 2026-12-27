@@ -17,6 +17,7 @@ diff <(jq -r 'paths|join(".")' messages/en.json) <(jq -r 'paths|join(".")' messa
 ## Map
 
 - `src/app/[locale]/page.tsx`: section order (Hero, About, Work, Stack, Experience, Contact). `layout.tsx`: metadata, fonts, `<html>`. `not-found.tsx`, `opengraph-image.tsx` (generated OG image), `actions.ts` `sendEmail`.
+- `src/app/api/health/route.ts`: readiness probe (`deploy/main.tf`), checks the mail env vars.
 - `src/app/robots.ts`, `src/app/sitemap.ts`; `src/components/PersonJsonLd.tsx`: structured data.
 - Content data, `src/lib/`:
   - `projects.ts` `PROJECTS`: `key`, `link`, `linkKind`, `tags`, `slides` (`captionKey` + imported image).
@@ -55,6 +56,6 @@ diff <(jq -r 'paths|join(".")' messages/en.json) <(jq -r 'paths|join(".")' messa
 ## Pitfalls
 
 - Prod `https://rutgerpronk.com`, previews `https://pr-<N>.rutgerpronk.com`, namespace prefix `portfolio` (`APPLICATION_NAME`).
-- Env `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `RECIPIENT_EMAIL` (repo vars `DEPLOYMENT_GMAIL_USER`, `DEPLOYMENT_RECIPIENT_EMAIL`, secret `DEPLOYMENT_GMAIL_APP_PASSWORD`). Missing → throws at module load (can 500 the page), not a zod error.
+- Env `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `RECIPIENT_EMAIL` (repo vars `DEPLOYMENT_GMAIL_USER`, `DEPLOYMENT_RECIPIENT_EMAIL`, secret `DEPLOYMENT_GMAIL_APP_PASSWORD`). Missing → `/api/health` stays 503 and the deploy times out (previous pod keeps serving); see pod logs.
 - Don't `Disallow` previews in `robots.ts`: crawlers must be able to read their noindex header.
 - `act/*.example` event files are from the old tag-based deploy; prod now deploys on push to main.
